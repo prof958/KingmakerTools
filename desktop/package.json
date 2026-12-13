@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "description": "PF2e Kingmaker campaign companion",
   "author": "prof958",
+  "homepage": "https://github.com/prof958/KingmakerTools",
   "license": "UNLICENSED",
   "private": true,
   "main": "src/main.cjs",
