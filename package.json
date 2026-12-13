@@ -15,13 +15,17 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
-    "dev:setup": "npm run db:up && npm run db:migrate"
+    "dev:setup": "npm run db:up && npm run db:migrate",
+    "desktop:build": "node scripts/prepare-desktop.mjs",
+    "desktop:start": "npm --prefix desktop start",
+    "desktop:dist": "npm run desktop:build && npm --prefix desktop run dist"
   },
   "dependencies": {
     "@base-ui/react": "^1.3.0",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
+    "@electric-sql/pglite": "^0.4.1",
     "@prisma/adapter-pg": "^7.6.0",
     "@prisma/client": "^7.6.0",
     "bcryptjs": "^3.0.3",
@@ -34,6 +38,7 @@
     "next": "16.2.1",
     "next-themes": "^0.4.6",
     "pg": "^8.20.0",
+    "pglite-prisma-adapter": "^0.7.2",
     "prisma": "^7.6.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",

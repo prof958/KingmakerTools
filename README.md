@@ -27,6 +27,27 @@ it from their browser, on desktop or phone.
 
 ## Running it
 
+### Desktop app (easiest)
+
+Download the installer for your system from the
+[latest release](https://github.com/prof958/KingmakerTools/releases/latest):
+`.exe` for Windows, `.dmg` for macOS, `.AppImage` or `.deb` for Linux. It runs
+everything on your computer, with no Docker or database to set up, and updates
+itself when a new version is released.
+
+To let your party join from their browsers, open **File → Host for party**,
+turn on **Share on my network** and set a party password. The window shows the
+address to send them. Your own window stays signed in.
+
+Your campaign is saved in the app's data folder (**File → Open data folder**).
+It is separate from any Docker install.
+
+The installers aren't code-signed yet, so Windows SmartScreen asks you to
+confirm (More info → Run anyway), and on macOS you right-click the app and
+choose Open the first time.
+
+### Docker
+
 You need [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 (Windows or Mac) or Docker Engine (Linux).
 
@@ -69,6 +90,16 @@ npm run dev
 
 Open <http://localhost:3000> and log in with `kingmaker`.
 
+To run the desktop app from source (uses its own embedded database, not the
+Docker one):
+
+```bash
+npm install --prefix desktop
+npm run desktop:build   # builds the server for the desktop app
+npm run desktop:start   # opens it in Electron
+npm run desktop:dist    # or: build an installer for this OS into desktop/dist
+```
+
 | Command | What it does |
 |---|---|
 | `npm test` | Run the tests |
@@ -91,7 +122,9 @@ git tag v0.2.0 && git push origin v0.2.0
 ```
 
 GitHub Actions runs the tests, publishes the `ghcr.io/prof958/kingmakertools`
-image and creates a release with `docker-compose.yml` attached.
+image and creates a release with `docker-compose.yml` attached. It then builds
+the desktop installers on Windows, macOS and Linux runners and attaches them,
+with the `latest*.yml` files the installed apps check for updates.
 
 ## Rulebook data
 
