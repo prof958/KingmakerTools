@@ -1,0 +1,44 @@
+appId: io.github.prof958.kingmakertools
+productName: KingmakerTools
+copyright: Copyright © KingmakerTools contributors
+directories:
+  output: dist
+  buildResources: build
+files:
+  - src/**/*
+  - package.json
+# The Next.js server (built by `npm run desktop:prepare` in the repo root)
+# runs from outside the asar archive, as Electron's utility process.
+extraResources:
+  - from: ../.desktop-build
+    to: .
+    filter: ["server/**/*"]
+asar: true
+publish:
+  provider: github
+  owner: prof958
+  repo: KingmakerTools
+win:
+  target: nsis
+  artifactName: KingmakerTools-Setup-${version}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+mac:
+  category: public.app-category.games
+  # Ad-hoc signature until there's an Apple developer certificate: Apple
+  # Silicon refuses to run unsigned apps at all.
+  identity: "-"
+  hardenedRuntime: false
+  target:
+    - dmg
+    - zip
+  artifactName: KingmakerTools-${version}-${arch}.${ext}
+linux:
+  category: Game
+  target:
+    - AppImage
+    - deb
+  artifactName: KingmakerTools-${version}-${arch}.${ext}
+  maintainer: prof958

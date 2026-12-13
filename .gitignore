@@ -60,3 +60,8 @@ __pycache__/
 
 # rulebook PDFs read by the scripts/extract-kingdom-*.py tools; not redistributable
 docs/*.pdf
+
+# desktop app build output
+/.desktop-build/
+/desktop/node_modules/
+/desktop/dist/

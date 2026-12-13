@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Desktop app: Electron shell (plain CommonJS) and its build output.
+    "desktop/**",
+    ".desktop-build/**",
   ]),
 ]);
 

@@ -1,7 +1,8 @@
 name: Release
 
 # Push a tag like v0.1.0 to test, publish the Docker image to
-# ghcr.io/prof958/kingmakertools and create a GitHub Release.
+# ghcr.io/prof958/kingmakertools, create a GitHub Release, and attach the
+# desktop app installers (which the installed apps auto-update from).
 on:
   push:
     tags: ["v*"]
@@ -72,3 +73,58 @@ jobs:
             3. In that folder run `docker compose up -d`, then open http://localhost:3000.
 
             Image: `ghcr.io/prof958/kingmakertools:latest` (also tagged with this version number)
+
+            ## Or install the desktop app
+
+            No Docker needed. Download the installer for your system below; it keeps itself up to date.
+
+            - **Windows:** `KingmakerTools-Setup-*.exe`. If SmartScreen warns, choose More info, then Run anyway.
+            - **macOS:** `KingmakerTools-*-arm64.dmg` (Apple Silicon) or `-x64.dmg` (Intel). The app isn't notarized yet: right-click it in Applications and choose Open the first time.
+            - **Linux:** `.AppImage` (auto-updates) or `.deb`.
+
+  desktop:
+    needs: release
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win --x64
+          - os: macos-latest
+            target: --mac --x64 --arm64
+          - os: ubuntu-latest
+            target: --linux --x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run desktop:build
+      - run: npm ci
+        working-directory: desktop
+      - name: Build installers
+        working-directory: desktop
+        shell: bash
+        env:
+          # No signing certificates yet: build unsigned (ad-hoc on macOS).
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder ${{ matrix.target }} --publish never -c.extraMetadata.version="${GITHUB_REF_NAME#v}"
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+            desktop/dist/*.zip
+            desktop/dist/*.AppImage
+            desktop/dist/*.deb
+            desktop/dist/*.blockmap
+            desktop/dist/latest*.yml
